@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from "lucide-react";
 
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAVSHofR9LVAzfq6oTidwAHNlCfIfEt86-jQi1aIUm4GSxei9TYEItsFCVQnEbEt8-/exec";
+
 const Contact = ({ productName }) => {
   const [formData, setFormData] = useState({
     name: "",
@@ -27,50 +29,42 @@ const Contact = ({ productName }) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
 
-    const enquiryData = {
-      fullname: formData.name,
-      phoneNo: formData.phone,
-      email: formData.email,
-      message: formData.message,
-    };
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    try {
-      const response = await fetch("http://localhost:8080/enquiries", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(enquiryData),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to submit enquiry");
-      }
-
-      const data = await response.json();
-
-      console.log("Enquiry saved:", data);
-
-      setIsSubmitted(true);
-
-      setTimeout(() => {
-        setIsSubmitted(false);
-
-        setFormData({
-          name: "",
-          phone: "",
-          email: "",
-          message: "",
-        });
-      }, 40000);
-    } catch (error) {
-      console.error("Error submitting enquiry:", error);
-      alert("Something went wrong. Please try again.");
-    }
+  const enquiryData = {
+    fullName: formData.name,
+    phoneNumber: formData.phone,
+    email: formData.email,
+    message: formData.message,
   };
+
+  console.log("Sending enquiry:", enquiryData);
+
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8",
+      },
+      body: JSON.stringify(enquiryData),
+    });
+
+    // no-cors cannot confirm that Google Forms saved the response.
+    // This only confirms that fetch did not report a network error.
+    alert("Request sent. Please verify the response in Google Forms.");
+
+    console.log("Fetch completed. Check Apps Script Executions.");
+
+  } catch (error) {
+    console.error("Error submitting enquiry:", error);
+    alert("Network error. Please try again.");
+  }
+};
+
+
 
   return (
     <section id="contact" className="py-24 bg-white relative">
