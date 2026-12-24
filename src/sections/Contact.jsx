@@ -30,6 +30,7 @@ const Contact = ({ productName }) => {
   };
 
 
+
 const handleSubmit = async (e) => {
   e.preventDefault();
 
@@ -52,15 +53,13 @@ const handleSubmit = async (e) => {
       body: JSON.stringify(enquiryData),
     });
 
-    // no-cors cannot confirm that Google Forms saved the response.
-    // This only confirms that fetch did not report a network error.
-    alert("Request sent. Please verify the response in Google Forms.");
+    // Hide the form and show the success message
+    setIsSubmitted(true);
 
     console.log("Fetch completed. Check Apps Script Executions.");
 
   } catch (error) {
     console.error("Error submitting enquiry:", error);
-    alert("Network error. Please try again.");
   }
 };
 
