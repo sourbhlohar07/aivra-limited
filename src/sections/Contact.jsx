@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle } from "lucide-react";
 
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAVSHofR9LVAzfq6oTidwAHNlCfIfEt86-jQi1aIUm4GSxei9TYEItsFCVQnEbEt8-/exec";
-
 const Contact = ({ productName }) => {
   const [formData, setFormData] = useState({
     name: "",
@@ -13,6 +12,7 @@ const Contact = ({ productName }) => {
       : "",
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // Update message if productName changes
   React.useEffect(() => {
@@ -31,8 +31,12 @@ const Contact = ({ productName }) => {
 
 
 
+
+
 const handleSubmit = async (e) => {
   e.preventDefault();
+
+  setIsLoading(true);
 
   const enquiryData = {
     fullName: formData.name,
@@ -40,8 +44,6 @@ const handleSubmit = async (e) => {
     email: formData.email,
     message: formData.message,
   };
-
-  console.log("Sending enquiry:", enquiryData);
 
   try {
     await fetch(GOOGLE_SCRIPT_URL, {
@@ -53,15 +55,17 @@ const handleSubmit = async (e) => {
       body: JSON.stringify(enquiryData),
     });
 
-    // Hide the form and show the success message
     setIsSubmitted(true);
-
-    console.log("Fetch completed. Check Apps Script Executions.");
 
   } catch (error) {
     console.error("Error submitting enquiry:", error);
+    alert("Network error. Please try again.");
+
+  } finally {
+    setIsLoading(false);
   }
 };
+
 
 
 
@@ -340,14 +344,29 @@ const handleSubmit = async (e) => {
                     ></textarea>
                   </div>
 
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    className="w-full bg-brand-blue-medium hover:bg-brand-blue-dark text-white py-4 rounded-xl text-base font-bold shadow-lg hover:shadow-brand-blue-medium/20 transition-all duration-300 flex items-center justify-center space-x-2"
-                  >
-                    <span>Submit Enquiry</span>
-                    <Send className="w-4 h-4" />
-                  </button>
+                  {/* Submit Button */}               
+<button
+  type="submit"
+  disabled={isLoading}
+  className="w-full bg-brand-blue-medium hover:bg-brand-blue-dark
+  disabled:opacity-70 disabled:cursor-not-allowed
+  text-white py-4 rounded-xl text-base font-bold shadow-lg
+  transition-all duration-300 flex items-center justify-center space-x-2"
+>
+  {isLoading ? (
+    <>
+      <span className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></span>
+      <span>Submitting...</span>
+    </>
+  ) : (
+    <>
+      <span>Submit Enquiry</span>
+      <Send className="w-4 h-4" />
+    </>
+  )}
+</button>
+  
+
                 </form>
               )}
             </div>
